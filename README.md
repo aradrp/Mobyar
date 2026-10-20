@@ -1,35 +1,39 @@
-# Mobyar (موبیار) — Database Course Project (Phase 2 + Phase 3)
+# Mobyar — Database Course Project (Phase 2 + Phase 3)
 
-یک سامانه یکپارچه برای **مدیریت فروشگاه موبایل** + **مرکز تعمیرات موبایل** (تک‌مرکز / تک‌فروشگاهی).
+An integrated system for **mobile phone store management** and **mobile phone repair center management**, designed for a single store and a single repair center.
 
-## تکنولوژی‌ها
+## Technologies
 
 - **DBMS:** PostgreSQL
-- **Backend:** FastAPI (Python) + SQLAlchemy (Query های متنی)
+- **Backend:** FastAPI (Python) + SQLAlchemy (raw SQL queries)
 - **Frontend:** React + Vite
-- **Run:** Docker Compose
+- **Deployment:** Docker Compose
 
 ---
 
-## اجرای سریع (پیشنهادی)
+## Quick Start (Recommended)
 
-### 1) پیش‌نیاز
-- Docker و Docker Compose نصب باشد.
+### 1. Prerequisites
 
-### 2) اجرا
-در ریشه پروژه:
+- Docker and Docker Compose must be installed.
+
+### 2. Run the Application
+
+From the project root directory, execute:
 
 ```bash
 docker compose up --build
 ```
 
-### 3) لینک‌ها
-- Frontend: `http://localhost:5173`
-- Backend (Swagger UI): `http://localhost:8000/api/v1/docs`
-- Health check: `http://localhost:8000/health`
+### 3. Access the Application
 
-### 4) کاربران نمونه (Seed)
-| نقش | phone | password |
+- **Frontend:** http://localhost:5173
+- **Backend (Swagger UI):** http://localhost:8000/api/v1/docs
+- **Health Check:** http://localhost:8000/health
+
+### 4. Sample Users (Seed Data)
+
+| Role | Phone | Password |
 |---|---|---|
 | Admin | 09120000000 | admin123 |
 | Staff | 09121111111 | staff123 |
@@ -37,7 +41,7 @@ docker compose up --build
 
 ---
 
-## ساختار پوشه‌ها
+## Project Structure
 
 ```text
 mobyar/
@@ -75,22 +79,22 @@ mobyar/
 
 ---
 
-## نکات مهم دیتابیس (مطابق نیازمندی پروژه)
+## Key Database Features (Based on Project Requirements)
 
-- **کاهش موجودی و جلوگیری از موجودی منفی** با Trigger در DB enforce شده است.
-- در **RepairOrder** ستون `price_at_time` در لحظه ثبت از `service.current_price` کپی می‌شود و بعداً تغییر نمی‌کند.
-- در **SaleItem** ستون `price_at_time` در لحظه ثبت از `product.current_price` کپی می‌شود و بعداً تغییر نمی‌کند.
-- `sale.total_price` مشتق شده از اقلام فروش است؛ اما برای کارایی ذخیره شده و با Trigger همیشه sync می‌شود.
+- **Inventory management and prevention of negative stock:** Inventory deductions and the prevention of negative stock are enforced at the database level using triggers.
+- **RepairOrder price snapshot:** The `price_at_time` column in `RepairOrder` is populated with the value of `service.current_price` when the repair order is created. This value remains unchanged even if the service price is updated later.
+- **SaleItem price snapshot:** The `price_at_time` column in `SaleItem` is populated with the value of `product.current_price` when the sale item is created. This value remains unchanged even if the product price is updated later.
+- **Sale total price consistency:** `sale.total_price` is derived from its sale items but stored for performance reasons. Database triggers keep it synchronized with the underlying sale items.
 
 ---
 
-## ریست کردن دیتابیس
+## Resetting the Database
 
-اگر قبلاً اجرا کرده‌اید و می‌خواهید از ابتدا seed دوباره اعمال شود:
+If the application has already been run and you want to reinitialize the database and apply the seed data from scratch, execute:
 
 ```bash
 docker compose down -v
 docker compose up --build
 ```
 
-(گزینه `-v` باعث حذف Volume دیتابیس می‌شود.)
+**Note:** The `-v` option removes Docker volumes, including the database volume. This permanently deletes the database data stored in that volume.
