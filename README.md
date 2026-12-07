@@ -17,7 +17,16 @@ An integrated system for **mobile phone store management** and **mobile phone re
 
 - Docker and Docker Compose must be installed.
 
-### 2. Run the Application
+### 2. Set the JWT secret
+
+Copy the example environment file and set `JWT_SECRET_KEY` to a random string of at least 32 characters. The backend refuses to start without it.
+
+```bash
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste the output into JWT_SECRET_KEY
+```
+
+### 3. Run the Application
 
 From the project root directory, execute:
 
@@ -25,13 +34,13 @@ From the project root directory, execute:
 docker compose up --build
 ```
 
-### 3. Access the Application
+### 4. Access the Application
 
 - **Frontend:** http://localhost:5173
 - **Backend (Swagger UI):** http://localhost:8000/api/v1/docs
 - **Health Check:** http://localhost:8000/health
 
-### 4. Sample Users (Seed Data)
+### 5. Sample Users (Seed Data)
 
 | Role | Phone | Password |
 |---|---|---|

@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg2://mobyar:mobyar@db:5432/mobyar"
 
     # JWT
-    jwt_secret_key: str = "CHANGE_ME_IN_PRODUCTION"
+    # Required: set JWT_SECRET_KEY in the environment or .env (no default on purpose)
+    jwt_secret_key: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24  # 24 hours
 
@@ -26,6 +27,17 @@ class Settings(BaseSettings):
     cors_origins: List[str] = ["http://localhost:5173"]
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @field_validator("jwt_secret_key")
+    @classmethod
+    def check_jwt_secret(cls, v: str) -> str:
+        """Refuse to start with a placeholder or weak JWT secret."""
+        if v.strip().upper().startswith("CHANGE_ME") or len(v) < 32:
+            raise ValueError(
+                "JWT_SECRET_KEY must be set to a random string of at least 32 characters. "
+                "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+            )
+        return v
 
     @field_validator("cors_origins", mode="before")
     @classmethod
